@@ -1,0 +1,22 @@
+---
+import black from '../assets/logos/mac-app-store-black.svg?url';
+import white from '../assets/logos/mac-app-store-white.svg?url';
+import { site } from '../site';
+
+// Apple's own badge, as it comes: https://developer.apple.com/app-store/marketing/guidelines/
+// It is never to be redrawn or recoloured, or have anything nearer than a quarter of its height.
+---
+
+<a class="store" href={site.store}>
+  <img class="day" src={black} width="203" height="52" alt="Download on the Mac App Store" />
+  <img class="night" src={white} width="203" height="52" alt="Download on the Mac App Store" />
+</a>
+
+<style>
+  .store { display: inline-block; border-radius: 9px; line-height: 0; }
+  .store:focus-visible { outline-offset: 5px; }
+  .store img { width: auto; height: 52px; }
+  .store .day { display: none; }
+  :global(:root[data-theme='light']) .store .day { display: inline; }
+  :global(:root[data-theme='light']) .store .night { display: none; }
+</style>

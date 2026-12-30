@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>.sun{fill:#d2403a}.grooves{stroke:#1d1a2c}@media (prefers-color-scheme:dark){.sun{fill:#ff8a5c}.grooves{stroke:#f7f1ec}}</style>
+  <path class="sun" d="M46 4a46 46 0 0 0 0 92z"/>
+  <path class="grooves" d="M54 8a42 42 0 0 1 0 84M54 23a27 27 0 0 1 0 54M54 38a12 12 0 0 1 0 24" fill="none" stroke-width="8"/>
+</svg>

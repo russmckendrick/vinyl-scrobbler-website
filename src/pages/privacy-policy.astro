@@ -1,0 +1,24 @@
+---
+import '../styles/words.css';
+import Contents from '../components/Contents.astro';
+import { Content, getHeadings } from '../content/pages/privacy-policy.md';
+import Page from '../layouts/Page.astro';
+
+const parts = getHeadings()
+  .filter(({ depth }) => depth === 2)
+  .map(({ slug, text }) => ({ id: slug, title: text }));
+
+/** When the words last changed what the policy says. */
+const updated = new Date('2026-12-30');
+const day = updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Page
+  title="Privacy policy"
+  lead={`Last updated: ${day}`}
+  description="What the Vinyl Scrobbler app sends to Last.fm, Discogs and Apple, what it keeps on your Mac, and how it uses the microphone."
+>
+  <Contents parts={parts}>
+    <div class="words"><Content /></div>
+  </Contents>
+</Page>

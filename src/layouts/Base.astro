@@ -1,0 +1,158 @@
+---
+import '../styles/global.css';
+import Moon from '../assets/moon.svg';
+import Sun from '../assets/sun.svg';
+import Mark from '../components/Mark.astro';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const heading = title ? `${title} · ${site.name}` : `${site.name}: scrobble your records to Last.fm`;
+const here = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline>
+      // Before anything is drawn, or a page would flash in the other one first.
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+    <title>{heading}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={here} />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#1b1533" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={new URL('/social.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vinyl Scrobbler playing a record, beside the words: Put a record on." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="name" href="/">
+          <Mark />
+          {site.name}
+        </a>
+        <nav aria-label="Main">
+          <a href="/docs/" aria-current={here.pathname === '/docs/' ? 'page' : undefined}>Docs</a>
+          <a href="/privacy-policy/" aria-current={here.pathname === '/privacy-policy/' ? 'page' : undefined}>Privacy</a>
+          <a class="wide" href={site.code}>GitHub</a>
+          <button id="theme" type="button" hidden><Moon class="moon" /><Sun class="sunny" /></button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer>
+      <div class="wrap">
+        <nav aria-label="Footer">
+          <a href={site.store}>Mac App Store</a>
+          <a href="/docs/">Docs</a>
+          <a href="/privacy-policy/">Privacy</a>
+          <a href={site.code}>GitHub</a>
+        </nav>
+        <p>
+          This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a
+          trademark of Zink Media, LLC. Last.fm is a trademark of Last.fm Limited. Apple, the Apple logo, Apple Music, Mac,
+          macOS and Shazam are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store
+          is a service mark of Apple Inc. None of them made this app or endorses it. The records in the pictures are made up.
+        </p>
+        <p>© 2024–{year} Russ McKendrick</p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/theme';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -80px;
+    z-index: 10;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .skip:focus { top: 12px; }
+
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 84px; }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .name :global(.mark) { font-size: 1.875rem; }
+  .top nav { display: flex; gap: clamp(4px, 1.5vw, 16px); }
+  .top nav a { padding: 10px; font-weight: 550; text-decoration: none; }
+  .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; }
+  .top button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font-size: 1.375rem;
+    cursor: pointer;
+  }
+  .top button[hidden] { display: none; }
+  .top button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .top button svg { grid-area: 1 / 1; transition: transform 0.4s, opacity 0.25s; }
+  /* What it would change to. */
+  .top button:not([data-night]) .sunny { opacity: 0; transform: rotate(-60deg) scale(0.6); }
+  .top button[data-night] .moon { opacity: 0; transform: rotate(60deg) scale(0.6); }
+  @media (max-width: 560px) {
+    .wide { display: none; }
+    .top .wrap { gap: 8px; }
+    .top nav { gap: 0; }
+    .name { font-size: 1.125rem; gap: 9px; }
+    .name :global(.mark) { font-size: 1.625rem; }
+    .top nav a { padding: 10px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .top button svg { transition: none; }
+  }
+
+  footer { padding: 56px 0 64px; background: var(--ground); color: var(--muted); font-size: 0.9375rem; }
+  footer .wrap { display: grid; gap: 20px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  footer nav a { padding: 8px 0; color: var(--ink); font-weight: 550; text-decoration: none; }
+  footer nav a:hover { text-decoration: underline; }
+  footer p { max-width: 68ch; line-height: 1.55; }
+</style>

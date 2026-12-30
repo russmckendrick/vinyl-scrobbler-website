@@ -1,0 +1,82 @@
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+/* Registered, so that they can be read from a script and can change smoothly. */
+@property --near { syntax: '<color>'; inherits: true; initial-value: #ea5048; }
+@property --far { syntax: '<color>'; inherits: true; initial-value: #3c4696; }
+@property --sun-from { syntax: '<color>'; inherits: true; initial-value: #ffc64f; }
+@property --sun-to { syntax: '<color>'; inherits: true; initial-value: #f2664f; }
+
+/* Dark, whatever the Mac is set to, until somebody presses the switch. */
+:root { color-scheme: dark; }
+:root[data-theme='light'] { color-scheme: light; }
+
+/* The app's own colours, from src/ui/look.rs: day, then night. */
+:root {
+  --sky-top: light-dark(#fff6ee, #1b1533);
+  --sky-bottom: light-dark(#fde4d3, #231a3a);
+  --near: light-dark(#ea5048, #ff9664);
+  --far: light-dark(#3c4696, #786edc);
+  --ink: light-dark(#1d1a2c, #f7f1ec);
+  --muted: light-dark(#655c68, #b0a6b4);
+  --accent: light-dark(#b5322e, #ff8a5c);
+  --button: light-dark(#d2403a, #ff8a5c);
+  --on-button: light-dark(#ffffff, #1d1026);
+  --ground: light-dark(#fbf3ec, #171228);
+  --panel: light-dark(#fffdfb, #241f3a);
+  --well: light-dark(#f5ebe4, #302a4b);
+  --hairline: light-dark(#ecdfd6, #40395c);
+  --strong: light-dark(#c4b3aa, #6a6187);
+
+  --round: 34px;
+  --side: clamp(20px, 5vw, 64px);
+  --wide: 1180px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 32px;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Instrument Sans Variable', -apple-system, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img, svg, canvas { display: block; max-width: 100%; }
+
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(3.25rem, 8.4vw, 7rem); line-height: 0.94; letter-spacing: -0.046em; word-spacing: 0.04em; }
+h2 { font-size: clamp(2.25rem, 5vw, 4rem); }
+h3 { font-size: clamp(1.625rem, 2.6vw, 2.25rem); line-height: 1.1; }
+p { text-wrap: pretty; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--button); color: var(--on-button); }
+
+.wrap { width: min(100% - 2 * var(--side), var(--wide)); margin-inline: auto; }
+
+/* The app writes the sides of a record like this over its tracks. */
+.side { font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; color: var(--accent); }
+
+.lead { font-size: clamp(1.125rem, 1.7vw, 1.3125rem); line-height: 1.5; color: var(--muted); }
+
+.unseen {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

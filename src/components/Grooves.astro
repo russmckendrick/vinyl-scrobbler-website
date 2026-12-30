@@ -1,0 +1,40 @@
+---
+/** Lines round a sun, with the middle of them on another element. Sizes are the app's. */
+interface Props {
+  /** What the sun is behind, as a selector, and how far down it, from 0 to 1. */
+  around: string;
+  y?: number;
+  sun: number;
+  first: number;
+  gap: number;
+  /** How many lines it takes to get from the near colour to the far one. */
+  lines?: number;
+  loud?: number;
+}
+const { around, y = 0.5, sun, first, gap, lines = 32, loud = 1 } = Astro.props;
+---
+
+<canvas
+  data-grooves
+  data-around={around}
+  data-y={y}
+  data-sun={sun}
+  data-first={first}
+  data-gap={gap}
+  data-lines={lines}
+  data-loud={loud}
+  aria-hidden="true"></canvas>
+
+<script>
+  import '../scripts/grooves';
+</script>
+
+<style>
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>

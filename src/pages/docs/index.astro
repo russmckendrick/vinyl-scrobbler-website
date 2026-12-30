@@ -1,0 +1,46 @@
+---
+import '../../styles/words.css';
+import { getCollection, render } from 'astro:content';
+import Contents from '../../components/Contents.astro';
+import Window from '../../components/Window.astro';
+import Page from '../../layouts/Page.astro';
+
+const parts = await Promise.all(
+  (await getCollection('docs'))
+    .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+    .map(async (part) => ({ ...part.data, id: part.id.replace(/^\d+-/, ''), Words: (await render(part)).Content })),
+);
+---
+
+<Page
+  title="Docs"
+  lead="Everything Vinyl Scrobbler does, from signing in to turning the record over."
+  description="How to use Vinyl Scrobbler for Mac: signing in to Last.fm, finding a record, playing, scrobbling, listening, settings and shortcuts."
+>
+  <Contents parts={parts}>
+    {
+      parts.map(({ id, title, window, alt, Words }) => (
+        <section id={id} class:list={{ pictured: window }}>
+          <div class="words">
+            <h2>{title}</h2>
+            <Words />
+          </div>
+          {window && (
+            <div class="picture">
+              <Window name={window} alt={alt ?? ''} sizes="260px" />
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </Contents>
+</Page>
+
+<style>
+  section + section { margin-top: 72px; padding-top: 72px; border-top: 1px solid var(--hairline); }
+  .pictured { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 48px; align-items: start; }
+  @media (max-width: 1080px) {
+    .pictured { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 260px; }
+  }
+</style>

@@ -1,0 +1,466 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Lines from '../assets/audio-lines.svg';
+import Check from '../assets/check.svg';
+import Music from '../assets/music.svg';
+import Grooves from '../components/Grooves.astro';
+import Logo from '../components/Logo.astro';
+import Store from '../components/Store.astro';
+import Window from '../components/Window.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+const tracks: { window: string; title: string; words: string; alt: string; by?: 'discogs' | 'lastfm' }[] = [
+  {
+    window: 'search',
+    by: 'discogs',
+    title: 'Find your pressing',
+    words:
+      'Search Discogs by artist or album, or paste a link to the exact release. Gatefold, reissue or seven-inch, the sides and tracks come from the one on your shelf.',
+    alt: 'Find an Album, with six pressings found for “marlowe”: sleeves, years, formats, countries and labels.',
+  },
+  {
+    window: 'playing',
+    title: 'Drop the needle',
+    words:
+      'Press the small record as the needle lands, and the app keeps time from there. Pause it while you turn the record over, and skip a track if you do.',
+    alt: 'Now Playing: the first track of side A under way, with its sleeve, a waveform and the rest of the side below.',
+  },
+  {
+    window: 'counted',
+    by: 'lastfm',
+    title: 'Let it count',
+    words:
+      'Last.fm shows what’s on straight away. Halfway through the track, or four minutes in, it’s scrobbled and gets its tick.',
+    alt: 'Now Playing on the second track. The first has a tick beside it.',
+  },
+  {
+    window: 'scrobbled',
+    title: 'Played it already?',
+    words: 'Scrobble All sends the whole record to Last.fm in one go, for the evenings you forgot the app was there.',
+    alt: 'Every track on the record has a tick beside it.',
+  },
+];
+
+// The colours are the ones the app takes from each sleeve for the top of its window, with the
+// reds a little deeper for there to be small words on them.
+const sleeves = [
+  { id: 'playing', art: 'lido', record: 'Last Orders at the Lido', from: '#2dbddc', to: '#3ea6df', ink: '#0b1a20' },
+  { id: 'nachtbusse', art: 'nachtbusse', record: 'Letzte Runde im Freibad', from: '#c40810', to: '#d1230a', ink: '#ffffff' },
+  { id: 'tide', art: 'tide', record: 'Low Tide, High Street', from: '#d97a2f', to: '#dca040', ink: '#1f1006' },
+  { id: 'glass', art: 'glass', record: 'Glass Weather', from: '#2f9dd9', to: '#4089dc', ink: '#071523' },
+  { id: 'disco', art: 'disco', record: 'Kitchen Disco', from: '#b81814', to: '#c03512', ink: '#ffffff' },
+];
+const dressing = sleeves
+  .map(({ id, from, to, ink }) => {
+    const on = `.dressed:has([value=${id}]:checked)`;
+    return `${on}{--from:${from};--to:${to};--on:${ink}}${on} [data-sleeve=${id}]{opacity:1;visibility:visible}`;
+  })
+  .join('');
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/sleeves/*.webp', { eager: true });
+
+const rest = [
+  ['Stays out of the way', 'Close the window and the record plays on. The menu bar has the track, with pause and next beside it.'],
+  ['Waits for your connection', 'Go offline and scrobbles are kept on your Mac. They’re sent when you’re back.'],
+  ['Fills in the times', 'Where a record’s Discogs page has no track times, the app borrows them from the CD or from Last.fm.'],
+  ['Works from the keyboard', 'Space plays and pauses, ⌘ and the arrows change track, and everything is labelled for VoiceOver.'],
+  ['Never sees your password', 'You sign in on Last.fm’s own page, in your own browser, and can take the permission back there.'],
+];
+const about = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: site.name,
+  operatingSystem: 'macOS 15 or later',
+  applicationCategory: 'MultimediaApplication',
+  description: 'Follows along with your records from the Mac’s menu bar and scrobbles them to Last.fm.',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'GBP' },
+  downloadUrl: site.store,
+};
+---
+
+<Base
+  description="Vinyl Scrobbler follows along with your records from the Mac’s menu bar, track by track, and scrobbles them to Last.fm."
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(about)} />
+  <style is:inline slot="head" set:html={dressing}></style>
+
+  <section class="hero">
+    <div class="lines"><Grooves around="#on" sun={318} first={344} gap={25} lines={30} loud={0.9} /></div>
+    <div class="wrap">
+      <div class="words">
+        <h1>Put a record on.</h1>
+        <p class="lead">
+          Vinyl Scrobbler follows along from your Mac’s menu bar, track by track, and tells Last.fm what you’re playing.
+        </p>
+        <Store />
+        <p class="needs">{site.needs}</p>
+      </div>
+      <div class="on" id="on">
+        <Window
+          name="counted"
+          eager
+          alt="Vinyl Scrobbler playing “Number 38” from Last Orders at the Lido, with the sleeve at the top, a waveform with a small record in the middle, and the tracks of side A."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap walk">
+      <div class="list">
+        <h2>How a side goes</h2>
+        <p class="side">Side A</p>
+        <ol>
+          {
+            tracks.map((track, at) => (
+              <li data-track={at} data-now={at === 0 ? '' : undefined}>
+                <span class="place" aria-hidden="true">
+                  <span class="number">A{at + 1}</span>
+                  <Lines class="on-now" />
+                  <Check class="done" />
+                </span>
+                <div>
+                  <h3>{track.title}</h3>
+                  <p>{track.words}</p>
+                  {track.by && <div class="by"><Logo of={track.by} /></div>}
+                  <div class="own">
+                    <Window name={track.window} alt={track.alt} />
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="stage">
+        <div class="stack">
+          {
+            tracks.map((track, at) => (
+              <div class="one" data-window={at} data-now={at === 0 ? '' : undefined}>
+                <Window name={track.window} alt={track.alt} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="listen">
+    <div class="lines"><Grooves around="#ear" y={0.3625} sun={60} first={74} gap={11} lines={84} loud={1.25} /></div>
+    <div class="wrap">
+      <div class="glass" id="ear">
+        <div class="bar"><Window name="found" only="dark" alt="" /></div>
+        <Music class="note" />
+        <div class="foot">
+          <Window
+            name="found"
+            only="dark"
+            alt="Listen has recognised “Low Tide, High Street” by Marlowe & the Night Buses, with buttons to find it on Discogs or listen again."
+          />
+        </div>
+      </div>
+      <div class="words">
+        <h2>Or just let it listen.</h2>
+        <p class="lead">
+          Hold your Mac near the speakers. Shazam names the track, the app works out the album, and you choose your
+          pressing.
+        </p>
+        <Logo of="shazam" />
+        <p class="needs">Your Mac asks before the microphone is used, and nothing is recorded.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="dressed">
+    <div class="wrap">
+      <div class="words">
+        <h2>The sleeve sets the colours.</h2>
+        <p>The window dresses itself from the artwork of whatever’s on, in light or dark.</p>
+        <fieldset>
+          <legend>Put another one on</legend>
+          <div class="crate">
+            {
+              sleeves.map((sleeve, at) => (
+                <label>
+                  <input type="radio" name="sleeve" value={sleeve.id} checked={at === 0} />
+                  <Image src={covers[`../assets/sleeves/${sleeve.art}.webp`].default} width={160} height={160} alt={sleeve.record} />
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+      </div>
+      <div class="stack">
+        {
+          sleeves.map((sleeve) => (
+            <div class="one" data-sleeve={sleeve.id}>
+              <Window name={sleeve.id} alt={`Now Playing: ${sleeve.record}, in the colours of its sleeve.`} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="rest">
+    <div class="wrap">
+      <h2>And on the other side</h2>
+      <p class="side">Side B</p>
+      <ol>
+        {
+          rest.map(([title, words], at) => (
+            <li>
+              <span class="number" aria-hidden="true">B{at + 1}</span>
+              <h3>{title}</h3>
+              <p>{words}</p>
+            </li>
+          ))
+        }
+        <li>
+          <span class="number" aria-hidden="true">B{rest.length + 1}</span>
+          <h3>Collects nothing</h3>
+          <p>No analytics, no adverts and no server of ours. The <a href="/privacy-policy/">privacy policy</a> says what goes where.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="last">
+    <div class="sky"><Grooves around="#sun" y={1} sun={220} first={250} gap={27} lines={30} loud={1} /></div>
+    <div id="sun"></div>
+    <div class="ask">
+      <h2>What’s first?</h2>
+      <Store />
+      <p class="needs">{site.needs}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // The window beside the tracks shows whichever of them is in the middle of the screen.
+  const all = [...document.querySelectorAll<HTMLElement>('[data-track]')];
+  const windows = document.querySelectorAll<HTMLElement>('[data-window]');
+  const turn = (now: number) => {
+    all.forEach((track, at) => {
+      track.toggleAttribute('data-now', at === now);
+      track.toggleAttribute('data-done', at < now);
+    });
+    windows.forEach((window, at) => window.toggleAttribute('data-now', at === now));
+  };
+  const watch = new IntersectionObserver(
+    (seen) => {
+      for (const { isIntersecting, target } of seen) {
+        if (isIntersecting) turn(all.indexOf(target as HTMLElement));
+      }
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  all.forEach((track) => watch.observe(track));
+</script>
+
+<style>
+  .needs { font-size: 0.9375rem; color: var(--muted); }
+  .number { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+
+  /* The opening page: a sun behind the window, and its lines across the sky. */
+  .hero {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  }
+  .hero .lines { position: absolute; inset: 0; }
+  .hero .wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: clamp(32px, 7vw, 112px);
+    align-items: center;
+    min-height: min(100svh, 980px);
+    padding: 116px 0 130px;
+  }
+  .hero .words { display: grid; gap: 26px; justify-items: start; }
+  .hero .lead { max-width: 27em; color: var(--ink); }
+  .hero .on { width: 100%; margin-inline: auto; }
+  @media (min-width: 861px) {
+    /* The lines go out before they come to what is written. */
+    .hero .lines { mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.1) 22%, #000 62%), linear-gradient(transparent 56px, #000 130px); mask-composite: intersect; }
+    .hero .on { transform: translateX(-12px); }
+  }
+
+  /* As in the app, what there is to do comes on a sheet. */
+  .sheet {
+    position: relative;
+    margin-top: calc(-1 * var(--round));
+    padding: clamp(72px, 10vw, 128px) 0 clamp(72px, 9vw, 120px);
+    border-radius: var(--round) var(--round) 0 0;
+    background: linear-gradient(var(--panel), var(--ground));
+  }
+  .walk { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(40px, 9vw, 136px); }
+  .walk .side { margin: 44px 0 14px; }
+  .walk ol { display: grid; gap: 6px; padding: 0; list-style: none; }
+  .walk li { display: grid; grid-template-columns: 56px minmax(0, 1fr); }
+  .walk li p { margin-top: 12px; max-width: 31em; font-size: 1.125rem; line-height: 1.55; color: var(--muted); }
+  .by { margin-top: 20px; line-height: 0; }
+  .place { position: relative; padding-top: 0.55em; font-size: 1.0625rem; }
+  .place svg { position: absolute; top: 0.6em; left: 0; font-size: 1.375rem; color: var(--accent); opacity: 0; }
+  .place > * { transition: opacity 0.35s; }
+  .stage { position: relative; }
+  .stage .stack { position: sticky; top: max(24px, calc(50vh - 313px)); }
+  .stack { display: grid; }
+  .one { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; }
+  .stage .one[data-now] { opacity: 1; visibility: visible; }
+  .own { display: none; }
+  @media (min-width: 861px) {
+    /* The one that's on stands out as it does in the app. */
+    .walk ol { margin: 0 -30px; }
+    .walk li {
+      align-content: center;
+      min-height: 262px;
+      padding: 28px 30px;
+      border-radius: 24px;
+      transition: background 0.35s;
+    }
+    .walk li[data-now] { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+    .walk li[data-now] .on-now, .walk li[data-done] .done { opacity: 1; }
+    .walk li[data-now] .number, .walk li[data-done] .number { opacity: 0; }
+  }
+
+  /* Always night. The window is only its two ends: the lines in it are the page's own. */
+  .listen {
+    position: relative;
+    overflow: clip;
+    color-scheme: dark;
+    background: linear-gradient(var(--sky-top), var(--sky-bottom));
+    color: var(--ink);
+  }
+  .listen .lines { position: absolute; inset: 0; }
+  @media (min-width: 861px) {
+    .listen .lines { mask-image: linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0.22) 58%); }
+  }
+  .listen .wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: clamp(40px, 9vw, 136px);
+    align-items: center;
+    padding: clamp(72px, 9vw, 120px) 0;
+  }
+  .listen .words { display: grid; gap: 22px; justify-items: start; }
+  .listen .lead { color: var(--ink); max-width: 26em; }
+  .glass {
+    position: relative;
+    aspect-ratio: 460 / 800;
+    border-radius: 3.1% / 1.8%;
+    container-type: inline-size;
+    box-shadow: 0 0 0 1px rgb(247 241 236 / 0.2), 0 30px 80px rgb(0 0 0 / 0.4);
+  }
+  .glass .bar, .glass .foot { position: absolute; inset: 0; }
+  .glass .bar { mask-image: linear-gradient(#000 5.4%, transparent 8.5%); }
+  .glass .foot { clip-path: inset(66.75% 0 0 0 round 7.4cqi 7.4cqi 0 0); }
+  .glass :global(.window) { box-shadow: none; background: none; }
+  .glass .foot :global(.lights) { display: none; }
+  .glass .note {
+    position: absolute;
+    top: 36.25%;
+    left: 50%;
+    font-size: 6.5cqi;
+    color: #3a1220;
+    transform: translate(-50%, -50%);
+  }
+
+  /* The top of the app's window, as big as the page. */
+  @property --from { syntax: '<color>'; inherits: true; initial-value: #2dbddc; }
+  @property --to { syntax: '<color>'; inherits: true; initial-value: #3ea6df; }
+  .dressed {
+    --from: #2dbddc;
+    --to: #3ea6df;
+    --on: #0b1a20;
+    padding: clamp(72px, 9vw, 120px) 0;
+    background: linear-gradient(100deg, var(--from), var(--to));
+    color: var(--on);
+    transition: --from 0.6s, --to 0.6s, color 0.4s;
+  }
+  .dressed .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: clamp(40px, 9vw, 136px);
+    align-items: center;
+  }
+  .dressed .words { display: grid; gap: 22px; }
+  .dressed .words > p { max-width: 26em; font-size: clamp(1.125rem, 1.7vw, 1.3125rem); line-height: 1.5; }
+  fieldset { margin-top: 14px; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 14px; font-weight: 650; }
+  .crate { display: grid; grid-template-columns: repeat(5, minmax(0, 104px)); gap: clamp(8px, 1.4vw, 16px); }
+  .crate label { position: relative; cursor: pointer; }
+  .crate input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .crate img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+    transition: transform 0.3s;
+  }
+  .crate label:hover img { transform: translateY(-4px); }
+  .crate input:checked + img { transform: translateY(-8px); outline: 3px solid var(--on); outline-offset: 3px; }
+  .crate input:focus-visible + img { outline: 3px solid var(--on); outline-offset: 6px; }
+
+  .rest { padding: clamp(72px, 9vw, 120px) 0; background: var(--panel); }
+  .rest .side { margin: 40px 0 12px; }
+  .rest ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 7vw, 96px); padding: 0; list-style: none; }
+  .rest li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    padding: 26px 0 30px;
+    border-top: 1px solid var(--hairline);
+  }
+  .rest .number { line-height: 1.6rem; }
+  .rest h3 { font-size: 1.3125rem; letter-spacing: -0.025em; line-height: 1.6rem; }
+  .rest li p { grid-column: 2; margin-top: 6px; color: var(--muted); }
+
+  /* The app's opening page again: the sun behind the sheet, and what to do on it. */
+  .last {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  }
+  .sky { position: absolute; inset: 0; }
+  #sun { width: min(100%, 460px); height: clamp(360px, 40vw, 520px); margin-inline: auto; }
+  .ask {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    padding: 64px var(--side) 72px;
+    border-radius: var(--round) var(--round) 0 0;
+    background: var(--ground);
+    text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 56px; min-height: 0; padding: 124px 0 96px; }
+    .hero .lines { mask-image: linear-gradient(rgb(0 0 0 / 0.1) 22%, #000 48%); }
+    .hero .on { max-width: 320px; }
+
+    .walk { grid-template-columns: minmax(0, 1fr); }
+    .stage { display: none; }
+    .own { display: block; max-width: 300px; margin-top: 28px; }
+    .walk li { grid-template-columns: 40px minmax(0, 1fr); padding: 20px 0 44px; }
+    .place { padding-top: 0.25em; }
+
+    .listen .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    .listen .words { order: -1; }
+    .listen .lines { mask-image: linear-gradient(rgb(0 0 0 / 0.14) 24%, #000 40%); }
+    .glass { width: min(100%, 320px); margin-inline: auto; }
+
+    .dressed .wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    .dressed .stack { max-width: 320px; width: 100%; margin-inline: auto; }
+
+    .rest ol { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .one, .dressed, .crate img, .place > *, .walk li { transition: none; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+/** A page's words beside a list of what is in them, which marks where you are. */
+interface Props {
+  parts: { id: string; title: string }[];
+}
+const { parts } = Astro.props;
+---
+
+<div class="contents">
+  <nav aria-label="On this page">
+    <ul>
+      {parts.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}
+    </ul>
+  </nav>
+  <div><slot /></div>
+</div>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.contents nav a')];
+  const parts = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  const mark = () => {
+    // The last one to have got a third of the way up, or at the very end the last there is.
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const here = end ? parts.length - 1 : parts.findLastIndex((part) => part && part.getBoundingClientRect().top < innerHeight / 3);
+    links.forEach((link, at) => link.toggleAttribute('data-here', at === here));
+  };
+  let asked = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(asked);
+      asked = requestAnimationFrame(mark);
+    },
+    { passive: true },
+  );
+  mark();
+</script>
+
+<style>
+  .contents { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); }
+  ul { position: sticky; top: 40px; display: grid; gap: 2px; padding: 0; list-style: none; }
+  a { display: block; padding: 7px 14px; margin-left: -14px; border-radius: 10px; color: var(--muted); font-weight: 550; line-height: 1.4; text-decoration: none; }
+  a:hover { color: var(--ink); }
+  a[data-here] { background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); }
+  @media (max-width: 860px) {
+    .contents { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    ul { position: static; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 24px; }
+  }
+</style>

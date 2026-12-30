@@ -1,0 +1,36 @@
+---
+import Discogs from '../assets/logos/discogs.svg';
+import Lastfm from '../assets/logos/lastfm.svg';
+import Shazam from '../assets/logos/shazam.svg';
+
+/** The logo of a service the app works with, small and beside what it does. Each is the
+    company's own drawing, in the colours that company uses it in. */
+interface Props {
+  of: 'discogs' | 'lastfm' | 'shazam';
+}
+const { of } = Astro.props;
+const logos = {
+  discogs: { name: 'Discogs', page: 'https://www.discogs.com/', Drawing: Discogs },
+  lastfm: { name: 'Last.fm', page: 'https://www.last.fm/', Drawing: Lastfm },
+  shazam: { name: 'Shazam', page: 'https://www.shazam.com/', Drawing: Shazam },
+};
+const { name, page, Drawing } = logos[of];
+---
+
+<a class:list={['logo', of]} href={page} aria-label={name}><Drawing aria-hidden="true" /></a>
+
+<style>
+  .logo { display: inline-block; line-height: 0; color: var(--ink); }
+  .logo :global(svg) { width: auto; height: 100%; }
+  .logo:hover { opacity: 0.8; }
+  .discogs { height: 30px; }
+  .lastfm { height: 24px; color: light-dark(#d1170e, #fff); }
+  /* Apple's version for a dark ground: this is only ever on one. */
+  .shazam {
+    height: 40px;
+    color: #fff;
+    --shazam-logo-circle-fill: #fff;
+    --shazam-logo-circle-opacity: 0.3;
+    --shazam-logo-s-fill: #fff;
+  }
+</style>

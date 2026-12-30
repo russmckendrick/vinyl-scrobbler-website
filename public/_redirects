@@ -1,0 +1,5 @@
+/posts/* / 301
+/tags/* / 301
+/categories/* / 301
+/index.xml / 301
+/sitemap.xml /sitemap-index.xml 301
